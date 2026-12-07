@@ -1,11 +1,11 @@
 {
   "defaultProvider": "llama.cpp",
-  "defaultModel": "qwen3.8-27b",
+  "defaultModel": "qwen4-35b",
   "defaultThinkingLevel": "off",
   "telemetry": false,
   "offlineMode": true,
   "hideThinkingBlock": true,
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.8.0",
   "theme": "dark",
   "terminal": {
     "showTerminalProgress": true,
@@ -24,11 +24,11 @@
     "npm:pi-fff",
     "npm:pi-lens",
     "npm:pi-interview",
-    "npm:@plannotator/pi-extension",
     "npm:pi-code-previews",
     "git:github.com/IzumiSy/pi-file-tree-browser",
     "npm:pi-editor",
-    "npm:@schovest/pi-i18n"
+    "npm:@schovest/pi-i18n",
+    "npm:@plannotator/pi-extension"
   ],
   "images": {
     "autoResize": true
@@ -70,18 +70,18 @@
   "deviceId": "5b2fe2b8-c119-4c15-84bb-f86bedac2a25",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:bigpowers\",\"scope\":\"user\"}": "2.96.1",
+    "{\"source\":\"npm:bigpowers\",\"scope\":\"user\"}": "2.96.4",
     "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
     "{\"source\":\"npm:pi-web-ui\",\"scope\":\"user\"}": "0.122.0",
     "{\"source\":\"npm:pi-prompt-template-model\",\"scope\":\"user\"}": "0.12.3",
     "{\"source\":\"npm:@bacnh85/pi-obsidian\",\"scope\":\"user\"}": "0.9.0",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.2",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3",
     "{\"source\":\"npm:@heyhuynhgiabuu/pi-pretty\",\"scope\":\"user\"}": "0.10.0"
   },
   "modelThinkingLevels": {
     "llama.cpp/qwen3.8-27b": "off"
   },
-  "cacheWarming": "off",
+  "cacheWarming": "on",
   "enableSkillCommands": false,
   "quietStartup": true,
   "enableInstallTelemetry": false,
@@ -89,8 +89,13 @@
   "treeFilterMode": "default",
   "externalEditor": "\"C:\\Users\\HOME-PC\\AppData\\Local\\Programs\\Zed i18n\\bin\\zed.exe\" --wait",
   "steeringMode": "one-at-a-time",
-  "showCacheMissNotices": false,
   "collapseChangelog": true,
   "fullscreenExitOutput": "transcript",
-  "httpIdleTimeoutMs": 0
+  "httpIdleTimeoutMs": 0,
+  "notices": {
+    "cacheMisses": false,
+    "cacheWarming": false,
+    "compactionCosts": false,
+    "reasoningDrops": false
+  }
 }

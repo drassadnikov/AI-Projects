@@ -26,6 +26,61 @@
             "max": null
           },
           "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        },
+        {
+          "id": "inkling-2-mini",
+          "name": "inkling-2-mini",
+          "contextWindow": 262144,
+          "maxTokens": 262144,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": "minimal",
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        },
+        {
+          "id": "qwen4-35b",
+          "name": "Qwen4-35B-A3B",
+          "contextWindow": 65536,
+          "maxTokens": 65536,
+          "promptCache": {
+            "short": 4096,
+            "long": 16384
+          },
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": null
+          },
+          "input": [
             "text",
             "image"
           ],
