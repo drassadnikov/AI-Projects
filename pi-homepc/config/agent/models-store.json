@@ -20,6 +20,8 @@
         },
         "contextWindow": 1048576,
         "maxTokens": 1048576,
+        "rank": 0,
+        "label": "preset",
         "compat": {
           "supportsStore": false,
           "supportsReasoningEffort": false,
@@ -46,6 +48,8 @@
         },
         "contextWindow": 4096,
         "maxTokens": 4096,
+        "rank": 0,
+        "label": "preset",
         "compat": {
           "supportsStore": false,
           "supportsReasoningEffort": false,
@@ -72,6 +76,8 @@
         },
         "contextWindow": 4096,
         "maxTokens": 4096,
+        "rank": 0,
+        "label": "preset",
         "compat": {
           "supportsStore": false,
           "supportsReasoningEffort": false,
@@ -99,6 +105,8 @@
         },
         "contextWindow": 262144,
         "maxTokens": 262144,
+        "rank": 0,
+        "label": "preset",
         "compat": {
           "supportsStore": false,
           "supportsReasoningEffort": false,
@@ -123,7 +131,9 @@
           "cacheRead": 0,
           "cacheWrite": 0
         },
-        "contextWindow": 1048576
+        "contextWindow": 1048576,
+        "rank": 0,
+        "label": "preset"
       },
       {
         "type": "classifier",
@@ -141,7 +151,9 @@
           "cacheRead": 0,
           "cacheWrite": 0
         },
-        "contextWindow": 4096
+        "contextWindow": 4096,
+        "rank": 0,
+        "label": "preset"
       },
       {
         "type": "classifier",
@@ -159,7 +171,9 @@
           "cacheRead": 0,
           "cacheWrite": 0
         },
-        "contextWindow": 4096
+        "contextWindow": 4096,
+        "rank": 0,
+        "label": "preset"
       },
       {
         "type": "classifier",
@@ -177,9 +191,11 @@
           "cacheRead": 0,
           "cacheWrite": 0
         },
-        "contextWindow": 262144
+        "contextWindow": 262144,
+        "rank": 0,
+        "label": "preset"
       }
     ],
-    "checkedAt": 1796635823478
+    "checkedAt": 1796866235066
   }
 }
