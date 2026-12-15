@@ -13,7 +13,7 @@
   },
   "packages": [
     "C:\\Users\\HOME-PC\\.pi\\agent\\extensions\\inspect-image.ts",
-	"npm:pi-hashline-edit-pro",
+    "npm:pi-hashline-edit-pro",
     "npm:pi-web-access",
     "npm:bigpowers",
     "npm:pi-powerline-footer",
@@ -79,7 +79,7 @@
     "{\"source\":\"npm:pi-web-ui\",\"scope\":\"user\"}": "0.122.0",
     "{\"source\":\"npm:pi-prompt-template-model\",\"scope\":\"user\"}": "0.12.3",
     "{\"source\":\"npm:@bacnh85/pi-obsidian\",\"scope\":\"user\"}": "0.9.0",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.1",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.2",
     "{\"source\":\"npm:@heyhuynhgiabuu/pi-pretty\",\"scope\":\"user\"}": "0.10.0",
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1"
   },

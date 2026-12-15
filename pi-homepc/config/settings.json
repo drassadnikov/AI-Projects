@@ -5,7 +5,7 @@
   "telemetry": false,
   "offlineMode": true,
   "hideThinkingBlock": true,
-  "lastChangelogVersion": "1.9.1",
+  "lastChangelogVersion": "1.10.0",
   "theme": "dark",
   "terminal": {
     "showTerminalProgress": true,
@@ -28,7 +28,8 @@
     "git:github.com/IzumiSy/pi-file-tree-browser",
     "npm:pi-editor",
     "npm:@schovest/pi-i18n",
-    "npm:@plannotator/pi-extension"
+    "npm:@plannotator/pi-extension",
+    "npm:pi-mcp-adapter"
   ],
   "images": {
     "autoResize": true
@@ -78,8 +79,9 @@
     "{\"source\":\"npm:pi-web-ui\",\"scope\":\"user\"}": "0.122.0",
     "{\"source\":\"npm:pi-prompt-template-model\",\"scope\":\"user\"}": "0.12.3",
     "{\"source\":\"npm:@bacnh85/pi-obsidian\",\"scope\":\"user\"}": "0.9.0",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.0",
-    "{\"source\":\"npm:@heyhuynhgiabuu/pi-pretty\",\"scope\":\"user\"}": "0.10.0"
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.2",
+    "{\"source\":\"npm:@heyhuynhgiabuu/pi-pretty\",\"scope\":\"user\"}": "0.10.0",
+    "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1"
   },
   "modelThinkingLevels": {
     "llama.cpp/qwen3.8-27b": "off"
@@ -101,5 +103,8 @@
     "compactionCosts": false,
     "reasoningDrops": false
   },
-  "radiusIntroShown": true
+  "radiusIntroShown": true,
+  "extensions": [
+    "-builtin:mcp"
+  ]
 }
