@@ -81,7 +81,7 @@
             "max": null
           },
           "input": [
-            "text"            
+            "text"                      
           ],
           "cost": {
             "input": 0,

@@ -5,7 +5,7 @@
   "telemetry": false,
   "offlineMode": true,
   "hideThinkingBlock": true,
-  "lastChangelogVersion": "1.9.0",
+  "lastChangelogVersion": "1.9.1",
   "theme": "dark",
   "terminal": {
     "showTerminalProgress": true,
@@ -13,7 +13,7 @@
   },
   "packages": [
     "C:\\Users\\HOME-PC\\.pi\\agent\\extensions\\inspect-image.ts",
-	"npm:pi-hashline-edit-pro",
+    "npm:pi-hashline-edit-pro",
     "npm:pi-web-access",
     "npm:bigpowers",
     "npm:pi-powerline-footer",
@@ -29,7 +29,7 @@
     "npm:pi-editor",
     "npm:@schovest/pi-i18n",
     "npm:@plannotator/pi-extension"
-  ], 
+  ],
   "images": {
     "autoResize": true
   },
@@ -40,7 +40,9 @@
     "mermaid": "streaming"
   },
   "compaction": {
-    "enabled": false
+    "enabled": true,
+    "reserveTokens": 65536,
+    "keepRecentTokens": 20000
   },
   "defaultTools": [
     "+codemode"
@@ -48,7 +50,7 @@
   "pi-memory-mem0": {
     "mode": "embedded",
     "autoCapture": false,
-	"autoRecall": false,
+    "autoRecall": false,
     "oss": {
       "llm": {
         "provider": "vllm",
@@ -98,5 +100,6 @@
     "cacheWarming": false,
     "compactionCosts": false,
     "reasoningDrops": false
-  }
+  },
+  "radiusIntroShown": true
 }

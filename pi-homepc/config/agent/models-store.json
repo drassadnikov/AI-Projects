@@ -24,10 +24,10 @@
         "label": "preset",
         "compat": {
           "supportsStore": false,
-          "supportsReasoningEffort": false,
           "supportsUsageInStreaming": true,
           "supportsStrictMode": false,
-          "maxTokensField": "max_tokens"
+          "maxTokensField": "max_tokens",
+          "supportsReasoningEffort": false
         }
       },
       {
@@ -52,10 +52,10 @@
         "label": "preset",
         "compat": {
           "supportsStore": false,
-          "supportsReasoningEffort": false,
           "supportsUsageInStreaming": true,
           "supportsStrictMode": false,
-          "maxTokensField": "max_tokens"
+          "maxTokensField": "max_tokens",
+          "supportsReasoningEffort": false
         }
       },
       {
@@ -80,10 +80,10 @@
         "label": "preset",
         "compat": {
           "supportsStore": false,
-          "supportsReasoningEffort": false,
           "supportsUsageInStreaming": true,
           "supportsStrictMode": false,
-          "maxTokensField": "max_tokens"
+          "maxTokensField": "max_tokens",
+          "supportsReasoningEffort": false
         }
       },
       {
@@ -109,10 +109,10 @@
         "label": "preset",
         "compat": {
           "supportsStore": false,
-          "supportsReasoningEffort": false,
           "supportsUsageInStreaming": true,
           "supportsStrictMode": false,
-          "maxTokensField": "max_tokens"
+          "maxTokensField": "max_tokens",
+          "supportsReasoningEffort": false
         }
       },
       {
@@ -196,6 +196,6 @@
         "label": "preset"
       }
     ],
-    "checkedAt": 1796866235066
+    "checkedAt": 1797320745278
   }
 }
