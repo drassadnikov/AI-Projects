@@ -1,0 +1,511 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body {
+    margin: 0;
+    padding: 8px;
+    font-family: var(--orca-font-sans, system-ui, sans-serif);
+    color: var(--orca-foreground, #ddd);
+    background: transparent;
+    font-size: 12px;
+  }
+  h2 {
+    margin: 10px 0 6px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--orca-muted-foreground, #8a8f98);
+  }
+  h2:first-child { margin-top: 0; }
+  .srcs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .src {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--orca-muted-foreground, #8a8f98);
+    cursor: default;
+  }
+  .src i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+    background: #4b5563;
+  }
+  .src.ok i { background: #22c55e; }
+  .src.err i { background: #ef4444; }
+  .src.wait i { background: #eab308; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .tile {
+    background: var(--orca-card, rgba(128, 128, 128, 0.08));
+    border: 1px solid rgba(128, 128, 128, 0.18);
+    border-radius: 6px;
+    padding: 6px 8px 5px;
+    min-width: 0;
+  }
+  .lbl {
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--orca-muted-foreground, #8a8f98);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .val {
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .unit {
+    margin-left: 3px;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--orca-muted-foreground, #8a8f98);
+  }
+  .sub {
+    font-size: 9px;
+    color: var(--orca-muted-foreground, #8a8f98);
+    font-variant-numeric: tabular-nums;
+  }
+  canvas.spark {
+    display: block;
+    width: 100%;
+    height: 22px;
+    margin-top: 3px;
+  }
+  .llm {
+    margin-top: 10px;
+    background: var(--orca-card, rgba(128, 128, 128, 0.08));
+    border: 1px solid rgba(128, 128, 128, 0.18);
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  .llm .status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--orca-muted-foreground, #8a8f98);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .dot.on { background: #22c55e; }
+  .dot.off { background: #ef4444; }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+  }
+  .row:last-child { border-bottom: none; }
+  .row .k {
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--orca-muted-foreground, #8a8f98);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row .v {
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--orca-font-mono, monospace);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Секция скоростей: значения и подписи крупнее; макс/сред — акцентным цветом. */
+  .row .v.big {
+    font-size: 16px;
+  }
+  .sub.hi {
+    font-size: 12px;
+  }
+  .hintcpu {
+    margin: 2px 0 8px;
+    color: var(--orca-muted-foreground, #8a8f98);
+    white-space: normal;
+  }
+  .bar {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(128, 128, 128, 0.25);
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .bar > i {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: #38bdf8;
+  }
+  .err {
+    padding: 10px;
+    border: 1px solid #ef4444;
+    border-radius: 6px;
+    color: #ef4444;
+  }
+  .err .hint {
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--orca-muted-foreground, #8a8f98);
+    white-space: normal;
+  }
+</style>
+</head>
+<body>
+<div id="app"><div class="sub">загрузка…</div></div>
+<script>
+  'use strict'
+  var C = {
+    green: '#22c55e', blue: '#38bdf8', sky: '#7dd3fc', orange: '#f97316',
+    red: '#ef4444', yellow: '#eab308', gray: '#9ca3af'
+  }
+  var GB = 1073741824
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag)
+    if (cls) n.className = cls
+    if (text != null) n.textContent = text
+    return n
+  }
+  function num(v, d) {
+    return typeof v === 'number' ? v.toFixed(d == null ? 1 : d) : '—'
+  }
+  function dur(ms) {
+    if (typeof ms !== 'number' || ms < 0) return '—'
+    var s = Math.floor(ms / 1000)
+    var h = Math.floor(s / 3600)
+    var m = Math.floor((s % 3600) / 60)
+    var ss = s % 60
+    var mm = (h ? String(m).padStart(2, '0') : String(m))
+    return (h ? h + ':' : '') + mm + ':' + String(ss).padStart(2, '0')
+  }
+  function kfmt(n) {
+    return typeof n === 'number' ? (n / 1000).toFixed(1) + 'K' : '—'
+  }
+  function tokv(v) {
+    return typeof v === 'number' && v > 0 ? v.toFixed(1) + ' tok/s' : '—'
+  }
+
+  // Плитки: label, значение, единица, спарклайн. История метрик — в worker'е.
+  var CPU_TILES = [
+    { lbl: 'Загрузка CPU', unit: '%', color: C.green, spark: 'cpuLoad',
+      val: function (s) { return num(s.cpuLoad, 0) } },
+    { lbl: 'Выделенная память DRAM', unit: 'GB', color: C.blue, spark: 'dramUsed',
+      val: function (s) { return num(s.dramUsed / GB, 1) + ' / ' + num(s.dramTotal / GB, 1) } },
+    { lbl: 'Температура CPU', unit: '°C', color: C.orange, spark: 'cpuTemp',
+      val: function (s) { return num(s.cpuTemp, 1) } },
+    { lbl: 'Температура диода CPU', unit: '°C', color: C.red, spark: 'cpuHotspot',
+      val: function (s) { return num(s.cpuHotspot, 1) } },
+    { lbl: 'Обороты вентилятора CPU', unit: 'RPM', color: C.green, spark: 'cpuFan',
+      val: function (s) { return num(s.cpuFan, 0) },
+      sub: function (s) { return num(s.cpuFanPct, 0) + ' %' } },
+    { lbl: 'Частота процессора CPU', unit: 'GHz', color: C.green, spark: 'cpuPdhFreq',
+      val: function (s) { return num(s.cpuPdhFreq / 1000, 2) } },
+    { lbl: 'Мощность CPU', unit: 'W', color: C.yellow, spark: 'cpuPower',
+      val: function (s) { return num(s.cpuPower, 1) } },
+    { lbl: 'Температура VRAM', unit: '°C', color: C.sky, spark: 'memTemp',
+      val: function (s) { return num(s.memTemp, 1) } }
+  ]
+  var GPU_TILES = [
+    { lbl: 'Загрузка GPU', unit: '%', color: C.green, spark: 'util',
+      val: function (s) { return num(s.util, 0) } },
+    { lbl: 'Выделенная память VRAM', unit: 'GB', color: C.blue, spark: 'memUsed',
+      val: function (s) { return num(s.memUsed / 1024, 1) + ' / ' + num(s.memTotal / 1024, 1) } },
+    { lbl: 'Температура GPU', unit: '°C', color: C.orange, spark: 'temp',
+      val: function (s) { return num(s.temp, 1) } },
+    { lbl: 'Температура горячей точки GPU', unit: '°C', color: C.red, spark: 'hotspot',
+      val: function (s) { return num(s.hotspot, 1) } },
+    { lbl: 'Обороты вентилятора GPU', unit: 'RPM', color: C.green, spark: 'gpuFan',
+      val: function (s) { return num(s.gpuFan, 0) },
+      sub: function (s) { return num(s.fan, 0) + ' %' } },
+    { lbl: 'Частота процессора GPU', unit: 'MHz', color: C.green, spark: 'clock',
+      val: function (s) { return num(s.clock, 0) } },
+    { lbl: 'Мощность GPU', unit: 'W', color: C.yellow, spark: 'power',
+      val: function (s) { return num(s.power, 1) } },
+    { lbl: 'Лимит мощности GPU', unit: 'W', color: C.gray, spark: 'powerLimit',
+      val: function (s) { return num(s.powerLimit, 0) } }
+  ]
+
+  function tileNode(t, s) {
+    var tile = el('div', 'tile')
+    var lbl = el('div', 'lbl', t.lbl)
+    lbl.title = t.lbl
+    tile.appendChild(lbl)
+    var val = el('div', 'val', t.val(s))
+    val.appendChild(el('span', 'unit', t.unit))
+    tile.appendChild(val)
+    if (t.sub) tile.appendChild(el('div', 'sub', t.sub(s)))
+    var cv = el('canvas', 'spark')
+    cv.setAttribute('data-metric', t.spark)
+    cv.setAttribute('data-color', t.color)
+    tile.appendChild(cv)
+    return tile
+  }
+
+  function sectionNode(title, tiles, s) {
+    var frag = document.createDocumentFragment()
+    frag.appendChild(el('h2', null, title))
+    var grid = el('div', 'grid')
+    for (var i = 0; i < tiles.length; i++) grid.appendChild(tileNode(tiles[i], s))
+    frag.appendChild(grid)
+    return frag
+  }
+
+  // Индикаторы источников: GPU (nvidia-smi), Датчики (LibreHardwareMonitor), LLM.
+  function srcsNode(s) {
+    var bar = el('div', 'srcs')
+    function dot(state, label, title) {
+      var cls = state === 'ok' ? 'ok' : state === 'error' ? 'err' : state === 'starting' ? 'wait' : ''
+      var sp = el('span', 'src ' + cls)
+      sp.appendChild(el('i'))
+      sp.appendChild(document.createTextNode(label))
+      sp.title = title
+      return sp
+    }
+    var src = (s && s.sources) || {}
+    var llmState = s && s.llm ? (s.llm.server === 'up' ? 'ok' : s.llm.server === 'off' ? 'off' : 'error') : 'off'
+    bar.appendChild(dot(src.smi || 'off', 'GPU', 'nvidia-smi' + (src.smiError ? ': ' + src.smiError : '')))
+    bar.appendChild(dot(src.lhm || 'off', 'Датчики', 'LibreHardwareMonitor' + (src.lhmError ? ': ' + src.lhmError : '')))
+    bar.appendChild(dot(llmState, 'LLM', 'llama-server' + (src.llmError ? ': ' + src.llmError : '')))
+    return bar
+  }
+
+  var LLM_STATUS_RU = { loaded: 'загружена', loading: 'загружается', unloaded: 'выгружена' }
+
+  function llmNode(llm) {
+    var box = el('div', 'llm')
+    var status = el('div', 'status')
+    status.appendChild(el('span', llm.running ? 'dot on' : 'dot off'))
+    if (llm.running) {
+      status.appendChild(document.createTextNode(
+        ' llama-server · pid ' + llm.pid + (llm.startedAt ? ' · работает ' + dur(Date.now() - llm.startedAt) : '')))
+    } else {
+      status.appendChild(document.createTextNode(' llama-server не обнаружен'))
+    }
+    box.appendChild(status)
+
+    var models = []
+    var ms = llm.models || []
+    for (var i = 0; i < ms.length; i++) {
+      if (ms[i].status === 'unloaded') continue
+      models.push(ms[i].id + ': ' + (LLM_STATUS_RU[ms[i].status] || ms[i].status))
+    }
+    var slot = llm.slot
+    var task = '—'
+    if (slot) {
+      task = slot.processing ? 'обрабатывается' + (slot.taskId != null ? ' · задача №' + slot.taskId : '') : 'ожидает запросов'
+    }
+    var server = llm.server === 'up' ? 'роутер отвечает'
+      : llm.server === 'off' ? 'выключен' : 'недоступен: ' + (llm.serverError || '—')
+    var ctx = slot && slot.promptTokens != null && slot.ctx
+      ? kfmt(slot.promptTokens) + ' / ' + kfmt(slot.ctx) : '—'
+    var st = llm.stats
+    var srcTag = st && st.source === 'slots' ? 'источник: /slots' : ''
+    var rows = [
+      ['Роутер', server],
+      ['Модели', models.length ? models.join(', ') : 'все выгружены'],
+      ['Задача', task]
+    ]
+    if (st) {
+      var segs = function (head, maxV, avgV, fmt, plain) {
+        var out = [[head, null]]
+        if (!plain && st.requests > 0) {
+          out.push([' · макс ' + fmt(maxV), C.blue])
+          out.push([' · сред ' + fmt(avgV), C.blue])
+        }
+        if (srcTag) out.push([' · ' + srcTag, null])
+        return out
+      }
+      var durV = function (v) { return v != null ? dur(v) : '—' }
+      var sessHead = !st.live ? (st.scope === 'last' ? 'последняя сессия' : st.scope === 'session' ? 'сессия' : 'последний запрос') : null
+      rows.push(
+        ['Скорость обработки промпта', tokv(st.promptSpeed), segs(st.live ? 'идёт обработка' : sessHead, st.maxPromptSpeed, st.avgPromptSpeed, tokv), 'speed'],
+        ['Скорость генерации ответа', tokv(st.genSpeed), segs(st.live ? 'идёт генерация' : sessHead, st.maxGenSpeed, st.avgGenSpeed, tokv), 'speed'],
+        ['Время выполнения запроса', st.requestMs != null ? dur(st.requestMs) + (st.live ? ' · идёт' : '') : '—', segs('мин:сек', null, null, durV, true), 'speed'],
+        ['Токенов за запрос/ответ', kfmt(st.lastReqTokens), segs(st.live ? 'идёт обработка' : sessHead, null, null, kfmt, true), 'speed']
+      )
+    }
+    rows.push(['Контекст', ctx, 'токенов: занято / лимит'])
+    for (var j = 0; j < rows.length; j++) {
+      var row = el('div', 'row')
+      row.appendChild(el('span', 'k', rows[j][0]))
+      var vCls = rows[j][3] === 'speed' ? 'v big' : 'v'
+      row.appendChild(el('span', vCls, rows[j][1]))
+      box.appendChild(row)
+      var subContent = rows[j][2]
+      if (subContent) {
+        var subEl = el('div', typeof subContent === 'object' ? 'sub hi' : 'sub')
+        if (typeof subContent === 'string') subEl.appendChild(document.createTextNode(subContent))
+        else {
+          for (var q = 0; q < subContent.length; q++) {
+            var sp = document.createElement('span')
+            sp.textContent = subContent[q][0]
+            if (subContent[q][1]) sp.style.color = subContent[q][1]
+            subEl.appendChild(sp)
+          }
+        }
+        box.appendChild(subEl)
+      }
+    }
+    var pct = slot && slot.ctx ? Math.min(100, ((slot.promptTokens || 0) / slot.ctx) * 100) : 0
+    var bar = el('div', 'bar')
+    var fill = el('i')
+    fill.style.width = pct.toFixed(1) + '%'
+    bar.appendChild(fill)
+    box.appendChild(bar)
+    if (st && st.sessionTokens != null) {
+      var tokRow = el('div', 'row')
+      tokRow.appendChild(el('span', 'k', st.scope === 'all' ? 'Токенов за всё время' : 'Токенов за сессию'))
+      tokRow.appendChild(el('span', 'v big', kfmt(st.sessionTokens)))
+      box.appendChild(tokRow)
+      var tokScope = st.scope === 'session' ? 'идёт сессия' : st.scope === 'last' ? 'последняя сессия' : 'за всё время'
+      box.appendChild(el('div', 'sub', 'промпт: ' + kfmt(st.sessionPromptTok) + ' · генерация: ' + kfmt(st.sessionGenTok) + ' · запросов: ' + st.sessionRequests + ' · ' + tokScope))
+    }
+    if (llm.server === 'up' && !st) {
+      box.appendChild(el('div', 'sub', 'скорости и время появятся после первого запроса (сервер запущен без --metrics)'))
+    }
+    return box
+  }
+
+  function errNode(s) {
+    var box = el('div', 'err')
+    box.appendChild(el('b', null, 'Нет телеметрии'))
+    box.appendChild(el('div', null, (s && s.error) || 'нет ответа от worker'))
+    var hints = []
+    var src = s && s.sources
+    if (src) {
+      if (src.smiError) hints.push('nvidia-smi: ' + src.smiError)
+      if (src.lhmError) hints.push('LibreHardwareMonitor: ' + src.lhmError)
+      if (src.lhmHttpError) hints.push('веб-сервер LHM: ' + src.lhmHttpError)
+    }
+    box.appendChild(el('div', 'hint', hints.length
+      ? hints.join('; ') + '. Проверьте драйвер NVIDIA и LibreHardwareMonitor (C:\\Program Files\\LibreHardwareMonitor).'
+      : 'Виджет собирает данные сам: nvidia-smi + LibreHardwareMonitor + llama-server.'))
+    return box
+  }
+
+  function spark(cv, series, color) {
+    var dpr = window.devicePixelRatio || 1
+    var w = cv.clientWidth || 130
+    var h = cv.clientHeight || 22
+    cv.width = Math.round(w * dpr)
+    cv.height = Math.round(h * dpr)
+    var ctx = cv.getContext('2d')
+    if (!ctx) return
+    ctx.scale(dpr, dpr)
+    ctx.clearRect(0, 0, w, h)
+    var pts = []
+    for (var i = 0; i < series.length; i++) {
+      if (typeof series[i] === 'number') pts.push(series[i])
+    }
+    if (pts.length < 2) {
+      ctx.strokeStyle = color
+      ctx.globalAlpha = 0.5
+      ctx.beginPath()
+      ctx.moveTo(0, h - 1)
+      ctx.lineTo(w, h - 1)
+      ctx.stroke()
+      ctx.globalAlpha = 1
+      return
+    }
+    var min = Math.min.apply(null, pts)
+    var max = Math.max.apply(null, pts)
+    if (max - min < 1e-9) { min -= 1; max += 1 }
+    var pad = (max - min) * 0.15
+    min -= pad
+    max += pad
+    ctx.beginPath()
+    for (var j = 0; j < pts.length; j++) {
+      var x = (j / (pts.length - 1)) * (w - 2) + 1
+      var y = h - 2 - ((pts[j] - min) / (max - min)) * (h - 4)
+      if (j === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+    ctx.strokeStyle = color
+    ctx.lineWidth = 1.2
+    ctx.lineJoin = 'round'
+    ctx.stroke()
+    ctx.lineTo(w - 1, h)
+    ctx.lineTo(1, h)
+    ctx.closePath()
+    ctx.globalAlpha = 0.12
+    ctx.fillStyle = color
+    ctx.fill()
+    ctx.globalAlpha = 1
+  }
+
+  function render(s) {
+    var app = document.getElementById('app')
+    while (app.firstChild) app.removeChild(app.firstChild)
+    app.appendChild(srcsNode(s))
+    if (!s || !s.ok) {
+      app.appendChild(errNode(s))
+      if (s && s.llm) app.appendChild(llmNode(s.llm))
+      return
+    }
+    var L = s.latest || {}
+    if (((s.sources || {}).lhmHttpError) && (L.cpuTemp == null || L.cpuTemp === 0)) {
+      app.appendChild(
+        el(
+          'div',
+          'sub hintcpu',
+          'CPU-датчики: в LibreHardwareMonitor включите Options → Remote Web Server → Run — виджет сам берёт адрес из конфига LHM (записывается при выходе приложения).'
+        )
+      )
+    }
+    var H = s.history || []
+    app.appendChild(sectionNode('CPU — ' + String(L.cpuName || 'CPU').toUpperCase(), CPU_TILES, L))
+    app.appendChild(sectionNode('GPU — ' + String(L.name || 'GPU').toUpperCase(), GPU_TILES, L))
+    if (s.llm) app.appendChild(llmNode(s.llm))
+    var cvs = app.querySelectorAll('canvas.spark')
+    for (var i = 0; i < cvs.length; i++) {
+      var metric = cvs[i].getAttribute('data-metric')
+      var series = H.map(function (r) { return r[metric] })
+      spark(cvs[i], series, cvs[i].getAttribute('data-color'))
+    }
+  }
+
+  function refresh() {
+    orca.plugin.request('hw.snapshot', undefined, { timeoutMs: 10000 })
+      .then(function (r) { render(r && r.output !== undefined ? r.output : r) })
+      .catch(function (e) { render({ ok: false, error: String((e && e.message) || e) }) })
+  }
+
+  refresh()
+  setInterval(refresh, 2000)
+</script>
+</body>
+</html>

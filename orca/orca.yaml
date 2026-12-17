@@ -1,0 +1,10 @@
+setup:
+  - mvn test-compile -DskipTests
+
+scripts:
+  agent: pi --provider llama.cpp --model qwen4-35b
+  allure: mvn allure:serve
+
+defaultTabs:
+  - title: pi
+    command: pi --provider llama.cpp --model qwen4-35b

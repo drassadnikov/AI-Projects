@@ -1,0 +1,25 @@
+{
+  "manifestVersion": 2,
+  "id": "hw-widget",
+  "name": "HW Widget",
+  "version": "0.3.0",
+  "description": "Панель мониторинга CPU/GPU и llama.cpp: worker сам собирает телеметрию (nvidia-smi, LibreHardwareMonitor, llama-server router). Плитки со спарклайнами и блок LLM.",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "hw",
+        "title": "HW Widget",
+        "icon": "activity",
+        "entry": "src/panel.html",
+        "ui": "html"
+      }
+    ]
+  },
+  "capabilities": [{ "kind": "agent:read" }]
+}
